@@ -27,6 +27,34 @@ virsh -c qemu:///system snapshot-create-as debian-bootstrap-claude fresh
 virsh -c qemu:///system snapshot-revert debian-bootstrap-claude fresh
 ```
 
+Snapshot with the VM shut off. It boots UEFI from a raw NVRAM file, and libvirt refuses an
+internal snapshot of it while it runs: "internal snapshots of a VM with pflash based
+firmware require QCOW2 nvram format". `virsh shutdown` first, and `virsh start` after a
+revert, since the snapshot is of a stopped VM.
+
+Two snapshots: `fresh` is the OS install, and `base` is `fresh` plus `bootstrap.sh` and
+`base.yml`, for testing a later playbook without redoing those. Neither should hold a copy
+of the repo, so a stale one cannot run by mistake. (`fresh` predates that rule and still
+has one; the copy below deletes it.)
+
+To test the playbooks, copy the working tree in, uncommitted changes included, and replace
+any copy already there rather than copying on top of it, which would keep files deleted
+here. `VERSION` records what was copied: the commit, `-dirty` if tracked files changed, and
+`git status --short` for the rest. The guest has no rsync before `base.yml`, hence tar.
+
+```sh
+tar cf - --exclude=.git --exclude=.venv --exclude=site --exclude=__pycache__ . |
+  ssh virt-trixie-bootstrap 'rm -rf trixie-bootstrap && mkdir trixie-bootstrap &&
+    tar xf - -C trixie-bootstrap'
+{ git describe --always --dirty; git status --short; } |
+  ssh virt-trixie-bootstrap 'cat > trixie-bootstrap/VERSION'
+```
+
+`VERSION` is written in the guest only, never in the working tree, where `git status` would
+list it.
+
+`cat ~/trixie-bootstrap/VERSION` in the guest then says which code a run used.
+
 One trap worth knowing: do not export `LC_ALL=C` in the shell you run `ssh` from. Debian's
 `/etc/ssh/ssh_config` has `SendEnv LANG LC_*` and the guest's sshd has the matching
 `AcceptEnv`, so it overrides the guest's UTF-8 locale and Ansible refuses to start with
