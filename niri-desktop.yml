@@ -69,6 +69,9 @@
           - lsp-plugins-lv2
           - mda-lv2
           - zam-plugins
+          # Flathub apps, system-wide. The portals it needs are named below, and the
+          # polkitd that lets a user install without sudo comes with greetd.
+          - flatpak
           - fontconfig  # fc-cache, below
           - fonts-cantarell  # gtk-3.0/settings.ini's gtk-font-name
           # noctalia's emoji picker and Chrome both render emoji through fontconfig, and
@@ -213,6 +216,21 @@
         state: present
         install_recommends: false
         update_cache: true
+
+    # A check of its own, because remote-add --if-not-exists exits 0 with no output
+    # whether or not it added anything, so changed_when has nothing to read.
+    - name: Check whether the Flathub remote exists
+      ansible.builtin.command:
+        cmd: flatpak remotes --system --columns=name
+      register: flatpak_remotes
+      changed_when: false
+
+    - name: Add the Flathub remote
+      become: true
+      ansible.builtin.command:
+        cmd: flatpak remote-add --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+      changed_when: true
+      when: "'flathub' not in flatpak_remotes.stdout_lines"
 
     # By absolute path, so a stray niri elsewhere on root's PATH cannot answer for the build.
     - name: Check which niri is installed
@@ -681,9 +699,9 @@
       ansible.builtin.apt:
         name:
           - greetd
-          # logind asks polkit whether the greeter may power off and reboot. Here it
-          # otherwise only arrives through libpolkit-gobject-1-dev, a noctalia build
-          # dependency.
+          # logind asks polkit whether the greeter may power off and reboot, and
+          # flatpak's system helper whether a user may install. Here it otherwise only
+          # arrives through libpolkit-gobject-1-dev, a noctalia build dependency.
           - polkitd
           - tuigreet
         state: present

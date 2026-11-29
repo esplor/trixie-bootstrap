@@ -235,6 +235,20 @@ recreated if removed".
 `repo_add_once` and so dormant, but `/etc/default/google-chrome` also holds
 `repo_reenable_on_distupgrade="true"`, which re-arms it across a release upgrade.
 
+## Flatpak, with Flathub system-wide
+
+`flatpak` is in the package list and Flathub is added as a `--system` remote, so every user
+shares one install. `remote-add --if-not-exists` exits 0 silently either way, so a
+separate `flatpak remotes` check decides whether the add runs and reports a change.
+
+The portals are already named for niri. Installing as a normal user goes through
+flatpak's system helper, which asks polkit, and `polkitd` is named with greetd below.
+
+Installed apps show up in the launcher only after the next login.
+`/etc/profile.d/flatpak.sh` adds the export directories to `XDG_DATA_DIRS`, and greetd
+sources `/etc/profile` when it starts a session, so a session already running does not
+see them.
+
 ## No systemctl --user here
 
 `niri-build.sh` ends with `systemctl --user daemon-reload`. That is right for a script run
@@ -462,7 +476,7 @@ and `--power-reboot 'systemctl reboot'` use `/usr/bin` instead and go through lo
 whose polkit actions `org.freedesktop.login1.power-off` and `.reboot` are `yes` for an
 active session, and the greeter is the active session on its seat. That needs `polkitd`,
 which would otherwise only arrive as a Depends of a noctalia build dependency, so it is
-named with greetd.
+named with greetd. Flatpak's system helper relies on it too.
 
 Starting niri from a shell profile on tty1 is now redundant. It does not interfere with
 the greeter, because a greetd session runs on VT 7. That snippet lives in the dotfiles,
