@@ -77,6 +77,17 @@ before it draws anything, and only at 3840x2160 is there enough drawing for both
 come out about 10% ahead. The integrated GPU keeps up with the discrete one and uses less
 memory. lavapipe is last everywhere, as in the VM. The images match across all four.
 
+They stop matching once a view analysis is on. A script step of `inspect.zebra` or
+`inspect.curvature_map` before the snapshot draws stripes or curvature colours on the GPU,
+and on the CPU rasterizer the plain grey model, byte for byte the same PNG for both. So a
+machine without a GPU, a server on the CLI-only install included, cannot show an MCP agent
+any analysis in a snapshot. Everything else renders the same.
+
+```sh
+echo '[{"command":"inspect.zebra","params":{}}]' > zebra.json
+solidcraft-cli snapshot zebra.json --in design.sc --out zebra.png
+```
+
 `solidcraft-cli gpu` lists every adapter and picks the discrete GPU. To use another, limit
 the Vulkan loader to its driver, which leaves the rest of the session alone:
 
