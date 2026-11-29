@@ -1,0 +1,170 @@
+---
+# SolidCraft, parametric 3D CAD, from upstream's pinned release assets. The desktop .deb
+# by default, which also ships solidcraft-cli; just the CLI on a headless machine.
+#
+# Run with: uv run ansible-playbook solidcraft.yml
+# Headless: uv run ansible-playbook solidcraft.yml -e solidcraft_desktop=false
+# Upgrade by bumping solidcraft_version; the download only runs when the installed
+# version differs. See docs/playbooks/solidcraft.md.
+- name: SolidCraft
+  hosts: localhost
+  connection: local
+  vars:
+    ansible_python_interpreter: /usr/bin/python3
+    solidcraft_version: v0.51.2  # https://github.com/tangency-labs/solidcraft/releases
+    # true: the .deb, solidcraft and solidcraft-cli in /usr/bin. false: only
+    # solidcraft-cli, from the CLI tarball, in /usr/local/bin. Each mode removes the
+    # other's install, so there is never a second solidcraft-cli on PATH.
+    solidcraft_desktop: true
+    solidcraft_release: https://github.com/tangency-labs/solidcraft/releases/download/{{ solidcraft_version }}
+    solidcraft_semver: "{{ solidcraft_version | regex_replace('^v', '') }}"
+    # Every asset in the release is listed here, so get_url verifies the download
+    # against it without a hash to bump alongside the version.
+    solidcraft_checksum: sha256:{{ solidcraft_release }}/SHA256SUMS.txt
+    solidcraft_cli_stamp: /usr/local/share/solidcraft-cli-version
+  tasks:
+    - name: Install the SolidCraft prerequisites
+      become: true
+      ansible.builtin.apt:
+        name: "{{ ['ca-certificates'] + (solidcraft_desktop | bool) | ternary(desktop_extras, []) }}"
+        state: present
+        install_recommends: false
+        update_cache: true
+        cache_valid_time: 3600
+      vars:
+        # The .deb's Recommends, which install_recommends: false would drop. Without
+        # the Mesa drivers the viewport renders on the CPU; the portal is the file
+        # dialog, and niri-desktop.yml provides its backends.
+        desktop_extras:
+          - libegl-mesa0
+          - mesa-vulkan-drivers
+          - xdg-desktop-portal
+
+    - name: Install the SolidCraft desktop {{ solidcraft_version }}
+      when: solidcraft_desktop | bool
+      block:
+        - name: Remove a CLI-only install
+          become: true
+          ansible.builtin.file:
+            path: "{{ item }}"
+            state: absent
+          loop:
+            - /usr/local/bin/solidcraft-cli
+            - "{{ solidcraft_cli_stamp }}"
+
+        # Prints 0.51.2-1: nfpm appends a Debian revision to the release version.
+        - name: Check which SolidCraft is installed
+          ansible.builtin.command:
+            cmd: dpkg-query -W -f=${Version} solidcraft
+          register: solidcraft_installed
+          changed_when: false
+          failed_when: false
+
+        - name: Download and install the SolidCraft .deb
+          when: (solidcraft_installed.stdout | regex_replace('-[^-]*$', '')) != solidcraft_semver
+          block:
+            # /var/tmp, not tmpfs /tmp: the .deb is 231 MB.
+            - name: Create a download directory for SolidCraft
+              ansible.builtin.tempfile:
+                state: directory
+                suffix: solidcraft
+                path: /var/tmp
+              register: solidcraft_dl
+
+            - name: Download the SolidCraft .deb
+              ansible.builtin.get_url:
+                url: "{{ solidcraft_release }}/solidcraft-{{ solidcraft_semver }}-linux-x86_64.deb"
+                dest: "{{ solidcraft_dl.path }}/solidcraft.deb"
+                checksum: "{{ solidcraft_checksum }}"
+                mode: "0644"
+
+            - name: Install the SolidCraft .deb
+              become: true
+              ansible.builtin.apt:
+                deb: "{{ solidcraft_dl.path }}/solidcraft.deb"
+                install_recommends: false
+          always:
+            - name: Remove the SolidCraft download directory
+              ansible.builtin.file:
+                path: "{{ solidcraft_dl.path }}"
+                state: absent
+              when: solidcraft_dl.path is defined
+
+    - name: Install solidcraft-cli {{ solidcraft_version }}
+      when: not (solidcraft_desktop | bool)
+      block:
+        # purge, or dpkg keeps it listed as "deinstall ok config-files" forever.
+        - name: Remove the SolidCraft desktop package
+          become: true
+          ansible.builtin.apt:
+            name: solidcraft
+            state: absent
+            purge: true
+
+        # The CLI's --version output is not documented, so the install records the
+        # version it put there and this reads it back, as niri-desktop.yml does for
+        # xwayland-satellite. The binary is checked too, so a stamp alone cannot pass.
+        - name: Check whether the solidcraft-cli stamp exists
+          ansible.builtin.stat:
+            path: "{{ solidcraft_cli_stamp }}"
+          register: solidcraft_cli_stat
+
+        - name: Check whether the solidcraft-cli binary exists
+          ansible.builtin.stat:
+            path: /usr/local/bin/solidcraft-cli
+          register: solidcraft_cli_bin
+
+        - name: Read the installed solidcraft-cli version
+          ansible.builtin.slurp:
+            src: "{{ solidcraft_cli_stamp }}"
+          register: solidcraft_cli_installed
+          when: solidcraft_cli_stat.stat.exists
+
+        - name: Download and install solidcraft-cli
+          when: >-
+            not solidcraft_cli_bin.stat.exists
+            or not solidcraft_cli_stat.stat.exists
+            or (solidcraft_cli_installed.content | default('') | b64decode | trim)
+               != solidcraft_version
+          block:
+            - name: Create a download directory for solidcraft-cli
+              ansible.builtin.tempfile:
+                state: directory
+                suffix: solidcraft-cli
+                path: /var/tmp
+              register: solidcraft_cli_dl
+
+            - name: Download the solidcraft-cli archive
+              ansible.builtin.get_url:
+                url: "{{ solidcraft_release }}/solidcraft-cli-{{ solidcraft_semver }}-linux-x86_64.tar.gz"
+                dest: "{{ solidcraft_cli_dl.path }}/solidcraft-cli.tar.gz"
+                checksum: "{{ solidcraft_checksum }}"
+                mode: "0644"
+
+            - name: Unpack the solidcraft-cli archive
+              ansible.builtin.unarchive:
+                src: "{{ solidcraft_cli_dl.path }}/solidcraft-cli.tar.gz"
+                dest: "{{ solidcraft_cli_dl.path }}"
+                remote_src: true
+
+            - name: Install solidcraft-cli into /usr/local/bin
+              become: true
+              ansible.builtin.copy:
+                src: "{{ solidcraft_cli_dl.path }}/solidcraft-cli-{{ solidcraft_semver }}-linux-x86_64/solidcraft-cli"
+                dest: /usr/local/bin/solidcraft-cli
+                mode: "0755"
+                remote_src: true
+
+            # After the binary, so a failure in between cannot satisfy the guard.
+            - name: Record the installed solidcraft-cli version
+              become: true
+              ansible.builtin.copy:
+                content: "{{ solidcraft_version }}\n"
+                dest: "{{ solidcraft_cli_stamp }}"
+                mode: "0644"
+          always:
+            - name: Remove the solidcraft-cli download directory
+              ansible.builtin.file:
+                path: "{{ solidcraft_cli_dl.path }}"
+                state: absent
+              when: solidcraft_cli_dl.path is defined

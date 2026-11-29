@@ -8,6 +8,7 @@ uv sync                                  # ansible-core
 uv run ansible-playbook base.yml         # base packages
 uv run ansible-playbook neovim.yml       # neovim and lazygit from source
 uv run ansible-playbook niri-desktop.yml # niri desktop from source
+uv run ansible-playbook solidcraft.yml   # SolidCraft CAD; -e solidcraft_desktop=false for CLI only
 ```
 
 Why any of it looks the way it does: [docs/](docs/index.md).
