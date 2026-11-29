@@ -54,6 +54,36 @@ The plain model, grid and axes come out the same. What the CPU rasterizer leaves
 what its warning lists: surface analysis colours, highlights and legends. lavapipe costs
 285 MB of disk, mostly LLVM, so a server installs it only for those.
 
+A GPU does not change that much. On a laptop with 16 threads, an RTX 3060 Laptop GPU on the
+NVIDIA driver and an integrated Radeon on RADV, the same snapshots, averaged over three runs
+(two at 3840x2160):
+
+| Design, resolution     |   NVIDIA | AMD iGPU | lavapipe |    CPU |
+| ---------------------- | -------: | -------: | -------: | -----: |
+| 142 bodies, 1920x1080  | 0.85 s\* |   0.76 s |   1.08 s | 0.38 s |
+| 1280 bodies, 1920x1080 |   2.00 s |   1.92 s |   2.61 s | 1.56 s |
+| 1280 bodies, 3840x2160 |   2.04 s |   2.02 s |   3.00 s | 2.24 s |
+
+\* The first NVIDIA run took 2.03 s, cold.
+
+| Peak RAM               |  NVIDIA | AMD iGPU | lavapipe |     CPU |
+| ---------------------- | ------: | -------: | -------: | ------: |
+| 142 bodies, 1920x1080  |  286 MB |   162 MB |   612 MB |  174 MB |
+| 1280 bodies, 1920x1080 |  978 MB |   926 MB |  1538 MB |  863 MB |
+| 1280 bodies, 3840x2160 | 1001 MB |   926 MB |  1948 MB | 1155 MB |
+
+The CPU rasterizer is still the fastest at 1920x1080. A GPU pays for opening the device
+before it draws anything, and only at 3840x2160 is there enough drawing for both GPUs to
+come out about 10% ahead. The integrated GPU keeps up with the discrete one and uses less
+memory. lavapipe is last everywhere, as in the VM. The images match across all four.
+
+`solidcraft-cli gpu` lists every adapter and picks the discrete GPU. To use another, limit
+the Vulkan loader to its driver, which leaves the rest of the session alone:
+
+```sh
+VK_LOADER_DRIVERS_SELECT='*radeon*' solidcraft-cli snapshot ...
+```
+
 ## Version checks
 
 `dpkg-query` reports `0.51.2-1`, since nfpm appends a Debian revision, so the guard strips
