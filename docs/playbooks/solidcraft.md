@@ -36,8 +36,23 @@ on a desktop.
 
 The .deb Recommends `mesa-vulkan-drivers`, `libegl-mesa0` and `xdg-desktop-portal`, which
 `install_recommends: false` would drop. Without the Mesa drivers the viewport falls back to
-the CPU, so the desktop mode names all three. The CLI mode names none of them: its snapshot
-renderer also uses Mesa's lavapipe when present and falls back to the CPU otherwise.
+the CPU, so the desktop mode names all three. The CLI mode names none of them.
+
+Without a GPU, `solidcraft-cli snapshot` draws with its own CPU rasterizer, or through
+Mesa's lavapipe when `mesa-vulkan-drivers` is installed (`solidcraft-cli gpu` says which;
+`SOLIDCRAFT_GPU=cpu|software` forces one). The CPU rasterizer is the faster of the two,
+measured on the 4-vCPU test VM at 1920x1080, three runs each:
+
+| Design (`bench-agent`)          | CPU rasterizer | lavapipe | CPU peak RAM | lavapipe peak RAM |
+| ------------------------------- | -------------: | -------: | -----------: | ----------------: |
+| `--scale 0.05`, 142 bodies      |         0.40 s | 1.14 s\* |       167 MB |            574 MB |
+| default, 1280 bodies, 830k tris |         1.94 s |   3.10 s |       852 MB |           1520 MB |
+
+\* The first lavapipe run took 2.22 s, before Mesa's shader cache was warm.
+
+The plain model, grid and axes come out the same. What the CPU rasterizer leaves out is
+what its warning lists: surface analysis colours, highlights and legends. lavapipe costs
+285 MB of disk, mostly LLVM, so a server installs it only for those.
 
 ## Version checks
 
