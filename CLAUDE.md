@@ -31,6 +31,9 @@ through it. Commands in `README.md`, reasoning in `docs/`, one page per playbook
 Cold installs in a virt-manager VM, `debian-bootstrap-claude` on `qemu:///system`. The
 snapshot loop and the `LC_ALL` trap are in `docs/conventions.md`.
 
+Do not guess. If a claim can be tested in the VM, test it before stating it or writing it
+into a playbook or `docs/`.
+
 ## Housekeeping
 
 "Housekeeping" means checking every pinned `*_version` in the playbooks against its
