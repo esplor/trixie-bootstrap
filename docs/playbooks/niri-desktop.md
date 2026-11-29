@@ -81,9 +81,10 @@ cargo `target/` tree built there is held in RAM: niri's is 3.8 GB and xwayland-s
 stops answering mid-build. `free` gives it away with a large `shared` column, which is the
 tmpfs.
 
-Both build directories pass `path: /var/tmp`, which is the FHS home for temporary data too
-large or too long-lived for `/tmp`, and is ext4 on the root filesystem. `neovim.yml` gets
-away with the default only because its build tree is small.
+All three build directories (niri, xwayland-satellite, noctalia) pass `path: /var/tmp`,
+which is the FHS home for temporary data too large or too long-lived for `/tmp`, and is
+ext4 on the root filesystem. `neovim.yml` gets away with the default only because its
+build tree is small.
 
 Budget roughly 5 GB of disk. RAM is the part that bites, and `build_jobs` is what
 holds it down.
@@ -357,16 +358,16 @@ pkill -x noctalia; while pgrep -x noctalia >/dev/null; do sleep 0.2; done; niri 
 noctalia is one process covering what used to be a stack of small tools, so the playbook
 dropped each package it made redundant rather than leaving them installed and unused:
 
-| Removed | Replaced by noctalia's |
-|---|---|
-| `waybar`, its source build and build dependencies | bar |
-| `sway-notification-center` | notifications and history |
-| `fuzzel`, `wofi` | launcher |
-| `swaylock` | lock screen |
-| `swaybg`, pywal16, `imagemagick` | wallpaper, palette and app templates |
-| `network-manager-applet` | network panel and NetworkManager secret agent |
-| `ukui-polkit` | polkit agent |
-| `playerctl` | `noctalia msg media ...` |
+| Removed                                           | Replaced by noctalia's                        |
+| ------------------------------------------------- | --------------------------------------------- |
+| `waybar`, its source build and build dependencies | bar                                           |
+| `sway-notification-center`                        | notifications and history                     |
+| `fuzzel`, `wofi`                                  | launcher                                      |
+| `swaylock`                                        | lock screen                                   |
+| `swaybg`, pywal16, `imagemagick`                  | wallpaper, palette and app templates          |
+| `network-manager-applet`                          | network panel and NetworkManager secret agent |
+| `ukui-polkit`                                     | polkit agent                                  |
+| `playerctl`                                       | `noctalia msg media ...`                      |
 
 The `input` group went with waybar: its `keyboard-state` module read the Caps and Num LEDs
 off `/dev/input`, and noctalia never opens an evdev node. Machines set up before this keep
@@ -385,8 +386,8 @@ does the processing, equalizer, crossfeed and the rest, and noctalia does none: 
 switch EasyEffects presets, no more. Its effects are LV2 plugins that are only
 **Recommends**, the `pipewire-pulse` trap again, so `lsp-plugins-lv2`, `mda-lv2`,
 `zam-plugins` and `calf-plugins` are named. Calf is listed there only as an alternative to
-LSP, but it is the one that provides the bass enhancer. Without them the effects show as not installed, and a preset that
-uses one skips it without saying so. Helvum is a patchbay, for links noctalia cannot make:
+LSP, but it is the one that provides the bass enhancer. Without them the effects show as
+not installed, and a preset that uses one skips it without saying so. Helvum is a patchbay, for links noctalia cannot make:
 noctalia moves a stream to one output, Helvum can send it to several.
 
 Removing a package from this list does not remove it from a machine that already has it.
