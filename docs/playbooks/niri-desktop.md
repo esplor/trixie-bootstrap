@@ -238,12 +238,10 @@ recreated if removed".
 
 ## Flatpak, with Flathub system-wide
 
-`flatpak` is in the package list and Flathub is added as a `--system` remote, so every user
-shares one install. `remote-add --if-not-exists` exits 0 silently either way, so a
-separate `flatpak remotes` check decides whether the add runs and reports a change.
-
-The portals are already named for niri. Installing as a normal user goes through
-flatpak's system helper, which asks polkit, and `polkitd` is named with greetd below.
+`tasks/flathub.yml` installs `flatpak` and adds Flathub as
+a `--system` remote, so every user shares one install. Why it looks the way it does is in
+[Conventions](../conventions.md#tasks). The portals flatpak Recommends are already named
+for niri.
 
 Installed apps show up in the launcher only after the next login.
 `/etc/profile.d/flatpak.sh` adds the export directories to `XDG_DATA_DIRS`, and greetd
@@ -498,7 +496,8 @@ whose polkit actions `org.freedesktop.login1.power-off` and `.reboot` are `yes` 
 active session, and the greeter is the active session on its seat. That needs `polkitd`,
 so it is named with greetd. `rtkit` brings it as well (`Depends: polkitd | policykit-1`,
 and trixie has no `policykit-1`), but a package used for its own sake is named rather than
-left to another package's dependency. Flatpak's system helper relies on it too.
+left to another package's dependency. `tasks/flathub.yml` names it too, for flatpak's
+system helper.
 
 Starting niri from a shell profile on tty1 is now redundant. It does not interfere with
 the greeter, because a greetd session runs on VT 7. That snippet lives in the dotfiles,

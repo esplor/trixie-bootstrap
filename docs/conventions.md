@@ -72,6 +72,22 @@ What stays inline is generated, not configuration: the version stamps are writte
 `content:` from variables. The Chrome source goes through `deb822_repository`, because
 Google's postinst rewrites that file on every upgrade.
 
+## tasks/
+
+Every playbook is self-contained: it installs what it uses and runs on a machine where no
+other playbook has. Setup that more than one playbook needs is written once, in `tasks/`,
+and pulled in with `import_tasks`, so the copies cannot drift apart. A role would bring
+`defaults/`, `meta/` and a roles path for what is a few tasks, so there are none.
+`import_tasks` resolves `tasks/...` against the playbook's directory, and a `when:` on an
+enclosing block applies to every imported task.
+
+`tasks/flathub.yml` installs `flatpak` and adds Flathub as a `--system` remote, for
+`niri-desktop.yml`. `polkitd` is only a Recommends of flatpak, and
+without it the system helper has no polkit to ask whether a user may install without sudo,
+so it is named. `remote-add --if-not-exists` exits 0 silently whether or not it added
+anything, so a separate `flatpak remotes` check decides whether the add runs and reports a
+change.
+
 ## House style
 
 

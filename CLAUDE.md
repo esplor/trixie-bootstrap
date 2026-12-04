@@ -13,6 +13,10 @@ through it. Commands in `README.md`, reasoning in `docs/`, one page per playbook
   addresses; write `/home/<user>/...`, including in pasted logs and error output.
 - Start small. One script, one job. No new abstraction until there is a second use case.
 - Playbooks run against localhost. No roles, no inventory, no `ansible.cfg`.
+- Every playbook is self-contained: it installs everything it uses and never relies on
+  another playbook having run.
+- Never let shared setup drift. Tasks more than one playbook needs live once in `tasks/`,
+  pulled in with `import_tasks`; never copied into a second playbook.
 - Static config files a playbook installs live in `files/`, at their target path.
 - The `Makefile` holds one-line aliases for commands too long to retype, nothing else. No
   build logic, no dependencies between targets; a recipe needing a second line is a script.

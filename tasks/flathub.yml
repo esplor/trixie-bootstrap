@@ -1,0 +1,30 @@
+---
+# flatpak with Flathub as a --system remote, so every user shares one install. Imported by
+# niri-desktop.yml. See docs/conventions.md.
+- name: Install flatpak
+  become: true
+  ansible.builtin.apt:
+    name:
+      - flatpak
+      # A Recommends: flatpak's system helper asks polkit whether a user may install
+      # without sudo.
+      - polkitd
+    state: present
+    install_recommends: false
+    update_cache: true
+    cache_valid_time: 3600
+
+# A check of its own, because remote-add --if-not-exists exits 0 with no output
+# whether or not it added anything, so changed_when has nothing to read.
+- name: Check whether the Flathub remote exists
+  ansible.builtin.command:
+    cmd: flatpak remotes --system --columns=name
+  register: flatpak_remotes
+  changed_when: false
+
+- name: Add the Flathub remote
+  become: true
+  ansible.builtin.command:
+    cmd: flatpak remote-add --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  changed_when: true
+  when: "'flathub' not in flatpak_remotes.stdout_lines"
