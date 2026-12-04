@@ -37,11 +37,14 @@
       vars:
         # The .deb's Recommends, which install_recommends: false would drop. Without
         # the Mesa drivers the viewport renders on the CPU; the portal is the file
-        # dialog, and niri-desktop.yml provides its backends.
+        # dialog.
         desktop_extras:
           - libegl-mesa0
           - mesa-vulkan-drivers
           - xdg-desktop-portal
+          # The portal alone has no file dialog to show; the session's portals.conf
+          # picks a backend, and niri-portals.conf falls back to gtk.
+          - xdg-desktop-portal-gtk
 
     - name: Install the SolidCraft desktop {{ solidcraft_version }}
       when: desktop | bool

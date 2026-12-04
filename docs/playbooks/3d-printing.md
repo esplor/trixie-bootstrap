@@ -33,15 +33,18 @@ Each mode removes the other's install: the desktop mode deletes
 the CLI mode purges the `solidcraft` package. Without purge, dpkg keeps listing it as
 `deinstall ok config-files`.
 
-This playbook does not depend on `niri-desktop.yml`, but the GUI needs a running session to
-start, and the file dialog needs the portal backends that playbook installs. Run it first
-on a desktop.
+The GUI needs a running desktop session to start, which this playbook does not provide.
 
 ### Recommends, named
 
 The .deb Recommends `mesa-vulkan-drivers`, `libegl-mesa0` and `xdg-desktop-portal`, which
 `install_recommends: false` would drop. Without the Mesa drivers the viewport falls back to
 the CPU, so the desktop mode names all three. The CLI mode names none of them.
+
+The portal alone has no file dialog to show: it hands FileChooser to a backend, and the
+.deb names none. The desktop mode adds `xdg-desktop-portal-gtk`, the backend flatpak
+Recommends. Which backend serves the dialog is up to the session's
+`DESKTOP-portals.conf` (`man portals.conf`); niri's prefers gnome, then gtk.
 
 Without a GPU, `solidcraft-cli snapshot` draws with its own CPU rasterizer, or through
 Mesa's lavapipe when `mesa-vulkan-drivers` is installed (`solidcraft-cli gpu` says which;
