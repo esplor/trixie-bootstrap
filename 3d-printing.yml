@@ -2,10 +2,10 @@
 # SolidCraft, parametric 3D CAD, from upstream's pinned release assets. The desktop .deb
 # by default, which also ships solidcraft-cli; just the CLI on a headless machine.
 #
-# Run with: uv run ansible-playbook solidcraft.yml
-# Headless: uv run ansible-playbook solidcraft.yml -e solidcraft_desktop=false
+# Run with: uv run ansible-playbook 3d-printing.yml
+# Headless: uv run ansible-playbook 3d-printing.yml -e solidcraft_desktop=false
 # Upgrade by bumping solidcraft_version; the download only runs when the installed
-# version differs. See docs/playbooks/solidcraft.md.
+# version differs. See docs/playbooks/3d-printing.md.
 - name: SolidCraft
   hosts: localhost
   connection: local

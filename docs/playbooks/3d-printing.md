@@ -1,4 +1,4 @@
-# solidcraft.yml
+# 3d-printing.yml
 
 SolidCraft is a parametric 3D CAD app, with `solidcraft-cli` as its headless command runner
 and MCP server. trixie does not package it, and upstream has no apt repository, so this

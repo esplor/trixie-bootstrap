@@ -17,7 +17,7 @@ nav = [
     "playbooks/base.md",
     "playbooks/neovim.md",
     "playbooks/niri-desktop.md",
-    "playbooks/solidcraft.md",
+    "playbooks/3d-printing.md",
   ] },
   { "Conventions" = "conventions.md" },
 ]
