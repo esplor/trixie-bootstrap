@@ -129,7 +129,7 @@ trixie does package lazygit, at 0.50.0, far behind upstream. Upstream also publi
 tarballs with a `checksums.txt`, but nvim, niri and noctalia are all built here from a pinned
 tag, so lazygit is too. Bumping `lazygit_version` rebuilds it.
 
-The catch is go. The `go.mod` of v0.66.3 asks for go 1.26.0 and trixie has 1.24, so the
+The catch is go. The `go.mod` of v0.67.0 asks for go 1.26.7 and trixie has 1.24, so the
 toolchain comes from trixie-backports. The playbook names the versioned package,
 `golang-1.27-go`, rather than `golang-go`, for two reasons: `state: present` is then enough,
 where `golang-go` would need `state: latest` to move off trixie's, and ansible-lint rejects
