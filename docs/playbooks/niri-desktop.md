@@ -238,7 +238,7 @@ recreated if removed".
 
 ## Flatpak, with Flathub system-wide
 
-`tasks/flathub.yml` installs `flatpak` and adds Flathub as
+`tasks/flathub.yml`, shared with `3d-printing.yml`, installs `flatpak` and adds Flathub as
 a `--system` remote, so every user shares one install. Why it looks the way it does is in
 [Conventions](../conventions.md#tasks). The portals flatpak Recommends are already named
 for niri.

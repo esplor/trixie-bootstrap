@@ -1,10 +1,15 @@
 # 3d-printing.yml
 
+The CAD app and the slicer: SolidCraft from its pinned release assets, OrcaSlicer from
+Flathub. `-e desktop=false` installs only `solidcraft-cli`, for a headless machine.
+
+## SolidCraft
+
 SolidCraft is a parametric 3D CAD app, with `solidcraft-cli` as its headless command runner
 and MCP server. trixie does not package it, and upstream has no apt repository, so this
 installs the pinned release's own assets from `tangency-labs/solidcraft`.
 
-## The .deb, not the Flatpak
+### The .deb, not the Flatpak
 
 The Flatpak only grants `--filesystem=xdg-documents`, deliberately, so `solidcraft-cli`
 inside it cannot reach a project outside `~/Documents` without a `flatpak override`. Its
@@ -16,10 +21,10 @@ The versioned .deb has neither problem. It installs `solidcraft` and `solidcraft
 `/usr/bin`, declares its libraries as Depends, and is checked against the release's
 `SHA256SUMS.txt`, so `solidcraft_version` is the only thing to bump.
 
-## Desktop or CLI only
+### Desktop or CLI only
 
-`solidcraft_desktop` picks the asset. `true`, the default, installs the 135 MB .deb.
-`-e solidcraft_desktop=false` installs only `solidcraft-cli` from the 108 MB CLI tarball
+`desktop` picks the asset. `true`, the default, installs the 135 MB .deb.
+`-e desktop=false` installs only `solidcraft-cli` from the 108 MB CLI tarball
 into `/usr/local/bin`. The binary links nothing beyond libc, libm and libgcc, so a server
 gets no Wayland, X11 or Vulkan libraries.
 
@@ -32,7 +37,7 @@ This playbook does not depend on `niri-desktop.yml`, but the GUI needs a running
 start, and the file dialog needs the portal backends that playbook installs. Run it first
 on a desktop.
 
-## Recommends, named
+### Recommends, named
 
 The .deb Recommends `mesa-vulkan-drivers`, `libegl-mesa0` and `xdg-desktop-portal`, which
 `install_recommends: false` would drop. Without the Mesa drivers the viewport falls back to
@@ -95,17 +100,40 @@ the Vulkan loader to its driver, which leaves the rest of the session alone:
 VK_LOADER_DRIVERS_SELECT='*radeon*' solidcraft-cli snapshot ...
 ```
 
-## Version checks
+### Version checks
 
 `dpkg-query` reports `0.51.2-1`, since nfpm appends a Debian revision, so the guard strips
 it before comparing. The CLI's `--version` output is not documented, so the CLI mode writes
 `/usr/local/share/solidcraft-cli-version` after the binary, as `niri-desktop.yml` does for
 xwayland-satellite, and checks that the binary exists too.
 
-## MCP
+### MCP
 
 Registering the MCP server is configuration, so it stays out of the playbook:
 
 ```sh
 claude mcp add solidcraft -- solidcraft-cli mcp
 ```
+
+## OrcaSlicer
+
+OrcaSlicer is installed from Flathub as `com.orcaslicer.OrcaSlicer`, an app verified as
+published by orcaslicer.com. It runs on `org.gnome.Platform//50`, also from Flathub.
+`tasks/flathub.yml`, shared with `niri-desktop.yml`, installs `flatpak` and adds the
+system-wide Flathub remote, and OrcaSlicer is installed `--system`, next to the other
+Flathub apps.
+
+### Flathub, not the pinned release
+
+Unlike SolidCraft, OrcaSlicer is not pinned. Each GitHub release also ships the app as a
+`.flatpak` file, which could be pinned to a version, but its runtime would still come from
+Flathub. The install only runs when `flatpak info --system` finds no OrcaSlicer, so a
+re-run never upgrades it. `flatpak update` does, along with the other Flathub apps.
+
+The reason the SolidCraft Flatpak was rejected does not apply. OrcaSlicer's permissions
+(`flatpak info --show-permissions`) include `home`, `/media`, `/run/media` and `/mnt`, and
+`devices=all`, so it can open a model anywhere in the home directory and reach a printer
+over USB. Its profiles live in `~/.var/app/com.orcaslicer.OrcaSlicer`.
+
+The CLI mode leaves an installed OrcaSlicer alone, since there is no second copy to clash
+with.

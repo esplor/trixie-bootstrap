@@ -1,6 +1,6 @@
 ---
 # flatpak with Flathub as a --system remote, so every user shares one install. Imported by
-# niri-desktop.yml. See docs/conventions.md.
+# niri-desktop.yml and 3d-printing.yml. See docs/conventions.md.
 - name: Install flatpak
   become: true
   ansible.builtin.apt:

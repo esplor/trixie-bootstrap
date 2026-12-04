@@ -1,21 +1,24 @@
 ---
-# SolidCraft, parametric 3D CAD, from upstream's pinned release assets. The desktop .deb
-# by default, which also ships solidcraft-cli; just the CLI on a headless machine.
+# 3D printing: SolidCraft, parametric 3D CAD, from upstream's pinned release assets, and
+# the OrcaSlicer slicer from Flathub. The SolidCraft desktop .deb by default, which also
+# ships solidcraft-cli; just the CLI, and no slicer, on a headless machine.
 #
 # Run with: uv run ansible-playbook 3d-printing.yml
-# Headless: uv run ansible-playbook 3d-printing.yml -e solidcraft_desktop=false
-# Upgrade by bumping solidcraft_version; the download only runs when the installed
-# version differs. See docs/playbooks/3d-printing.md.
-- name: SolidCraft
+# Headless: uv run ansible-playbook 3d-printing.yml -e desktop=false
+# Upgrade SolidCraft by bumping solidcraft_version; the download only runs when the
+# installed version differs. OrcaSlicer upgrades with flatpak update.
+# See docs/playbooks/3d-printing.md.
+- name: 3D printing
   hosts: localhost
   connection: local
   vars:
     ansible_python_interpreter: /usr/bin/python3
     solidcraft_version: v0.54.1  # https://github.com/tangency-labs/solidcraft/releases
-    # true: the .deb, solidcraft and solidcraft-cli in /usr/bin. false: only
-    # solidcraft-cli, from the CLI tarball, in /usr/local/bin. Each mode removes the
-    # other's install, so there is never a second solidcraft-cli on PATH.
-    solidcraft_desktop: true
+    # true: the SolidCraft .deb, solidcraft and solidcraft-cli in /usr/bin, and
+    # OrcaSlicer. false: only solidcraft-cli, from the CLI tarball, in /usr/local/bin.
+    # Each mode removes the other's SolidCraft install, so there is never a second
+    # solidcraft-cli on PATH.
+    desktop: true
     solidcraft_release: https://github.com/tangency-labs/solidcraft/releases/download/{{ solidcraft_version }}
     solidcraft_semver: "{{ solidcraft_version | regex_replace('^v', '') }}"
     # Every asset in the release is listed here, so get_url verifies the download
@@ -26,7 +29,7 @@
     - name: Install the SolidCraft prerequisites
       become: true
       ansible.builtin.apt:
-        name: "{{ ['ca-certificates'] + (solidcraft_desktop | bool) | ternary(desktop_extras, []) }}"
+        name: "{{ ['ca-certificates'] + (desktop | bool) | ternary(desktop_extras, []) }}"
         state: present
         install_recommends: false
         update_cache: true
@@ -41,7 +44,7 @@
           - xdg-desktop-portal
 
     - name: Install the SolidCraft desktop {{ solidcraft_version }}
-      when: solidcraft_desktop | bool
+      when: desktop | bool
       block:
         - name: Remove a CLI-only install
           become: true
@@ -90,8 +93,28 @@
                 state: absent
               when: solidcraft_dl.path is defined
 
+    - name: Install OrcaSlicer from Flathub
+      when: desktop | bool
+      block:
+        - name: Install flatpak with Flathub
+          ansible.builtin.import_tasks: tasks/flathub.yml
+
+        - name: Check whether OrcaSlicer is installed
+          ansible.builtin.command:
+            cmd: flatpak info --system com.orcaslicer.OrcaSlicer
+          register: orcaslicer_installed
+          changed_when: false
+          failed_when: false
+
+        - name: Install the OrcaSlicer Flatpak
+          become: true
+          ansible.builtin.command:
+            cmd: flatpak install --system --noninteractive flathub com.orcaslicer.OrcaSlicer
+          changed_when: true
+          when: orcaslicer_installed.rc != 0
+
     - name: Install solidcraft-cli {{ solidcraft_version }}
-      when: not (solidcraft_desktop | bool)
+      when: not (desktop | bool)
       block:
         # purge, or dpkg keeps it listed as "deinstall ok config-files" forever.
         - name: Remove the SolidCraft desktop package

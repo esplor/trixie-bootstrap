@@ -8,7 +8,7 @@ uv sync                                  # ansible-core
 uv run ansible-playbook base.yml         # base packages
 uv run ansible-playbook neovim.yml       # neovim and lazygit from source
 uv run ansible-playbook niri-desktop.yml # niri desktop from source
-uv run ansible-playbook 3d-printing.yml  # SolidCraft CAD; -e solidcraft_desktop=false for CLI only
+uv run ansible-playbook 3d-printing.yml  # SolidCraft CAD, OrcaSlicer; -e desktop=false for CLI only
 ```
 
 Why the commands look the way they do. Written down as it is discovered, so none of it has
