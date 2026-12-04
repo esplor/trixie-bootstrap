@@ -32,7 +32,8 @@ Cold installs in a virt-manager VM, `debian-bootstrap-claude` on `qemu:///system
 snapshot loop and the `LC_ALL` trap are in `docs/conventions.md`.
 
 Do not guess. If a claim can be tested in the VM, test it before stating it or writing it
-into a playbook or `docs/`.
+into a playbook or `docs/`. If it is ambiguous whether the user wants a VM test now, ask
+before reverting, starting or running anything in the VM.
 
 ## Housekeeping
 
