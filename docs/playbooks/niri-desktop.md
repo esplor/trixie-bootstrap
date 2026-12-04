@@ -393,6 +393,26 @@ noctalia moves a stream to one output, Helvum can send it to several.
 Removing a package from this list does not remove it from a machine that already has it.
 `apt autoremove` will not touch it either, because it was installed by name.
 
+## udiskie, and the three bindings its tray needs
+
+The dotfiles' `config.kdl` spawns `udiskie --tray` to automount removable media. Only
+`udisks2`, `python3-gi`, `python3-docopt` and `python3-yaml` are Depends. Everything the
+icon and the notifications use is a **Recommends**:
+
+| Package                           | Used for                                  |
+| --------------------------------- | ----------------------------------------- |
+| `gir1.2-gtk-3.0`                  | the tray menu                             |
+| `gir1.2-ayatanaappindicator3-0.1` | the icon itself, on Wayland               |
+| `gir1.2-notify-0.7`               | mount and unmount notifications           |
+
+On Wayland, `--tray` switches itself to AppIndicator (`udiskie/cli.py`: `show_tray and
+_in_Wayland` sets `appindicator`), which is the StatusNotifierItem protocol noctalia's tray
+shows. Without the AppIndicator binding udiskie logs an error and falls back
+to `Gtk.StatusIcon`, the X11 XEmbed tray, which noctalia does not show; mounting still
+works. The remaining Recommends are left out: `notification-daemon` because noctalia
+holds the notification name, and `python3-keyutils` because it only backs
+`--password-cache`, which is off by default.
+
 ## tmux is here rather than in base.yml
 
 An odd home for a terminal multiplexer, and it is the colors that put it there. The stowed

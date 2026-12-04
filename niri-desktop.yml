@@ -120,6 +120,15 @@
           # indices, which noctalia's kitty template fills in. Without the desktop tmux
           # still runs, it just takes its colors from whatever terminal is attached.
           - tmux
+          # Automounts removable media; niri's config.kdl spawns `udiskie --tray`. On
+          # Wayland --tray turns itself into an AppIndicator icon, which is what
+          # noctalia's tray shows, and the GTK, AppIndicator and libnotify bindings that
+          # takes are all only Recommends. Without them udiskie still mounts, but logs
+          # an error and falls back to an X11 tray icon noctalia does not show.
+          - udiskie
+          - gir1.2-ayatanaappindicator3-0.1
+          - gir1.2-gtk-3.0
+          - gir1.2-notify-0.7
           - unzip  # unpacks the Nerd Font archives, below
           - xdg-desktop-portal
           - xdg-desktop-portal-gnome  # niri-portals.conf prefers gnome, then gtk
