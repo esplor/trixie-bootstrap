@@ -496,8 +496,9 @@ default, as `_greetd`. That user gets `ENV_PATH` from `/etc/login.defs`, which h
 and `--power-reboot 'systemctl reboot'` use `/usr/bin` instead and go through logind,
 whose polkit actions `org.freedesktop.login1.power-off` and `.reboot` are `yes` for an
 active session, and the greeter is the active session on its seat. That needs `polkitd`,
-which would otherwise only arrive as a Depends of a noctalia build dependency, so it is
-named with greetd. Flatpak's system helper relies on it too.
+so it is named with greetd. `rtkit` brings it as well (`Depends: polkitd | policykit-1`,
+and trixie has no `policykit-1`), but a package used for its own sake is named rather than
+left to another package's dependency. Flatpak's system helper relies on it too.
 
 Starting niri from a shell profile on tty1 is now redundant. It does not interfere with
 the greeter, because a greetd session runs on VT 7. That snippet lives in the dotfiles,

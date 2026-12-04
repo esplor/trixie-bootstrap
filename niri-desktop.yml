@@ -709,8 +709,8 @@
         name:
           - greetd
           # logind asks polkit whether the greeter may power off and reboot, and
-          # flatpak's system helper whether a user may install. Here it otherwise only
-          # arrives through libpolkit-gobject-1-dev, a noctalia build dependency.
+          # flatpak's system helper whether a user may install. rtkit Depends on it
+          # too, but it is named for what uses it rather than left to that.
           - polkitd
           - tuigreet
         state: present
