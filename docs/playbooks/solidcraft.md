@@ -18,8 +18,8 @@ The versioned .deb has neither problem. It installs `solidcraft` and `solidcraft
 
 ## Desktop or CLI only
 
-`solidcraft_desktop` picks the asset. `true`, the default, installs the 231 MB .deb.
-`-e solidcraft_desktop=false` installs only `solidcraft-cli` from the 96 MB CLI tarball
+`solidcraft_desktop` picks the asset. `true`, the default, installs the 135 MB .deb.
+`-e solidcraft_desktop=false` installs only `solidcraft-cli` from the 108 MB CLI tarball
 into `/usr/local/bin`. The binary links nothing beyond libc, libm and libgcc, so a server
 gets no Wayland, X11 or Vulkan libraries.
 
