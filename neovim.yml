@@ -11,7 +11,7 @@
   connection: local
   vars:
     ansible_python_interpreter: /usr/bin/python3
-    nvim_version: v0.12.7  # https://github.com/neovim/neovim/releases
+    nvim_version: v0.13.0  # https://github.com/neovim/neovim/releases
     lazygit_version: v0.67.0  # https://github.com/jesseduffield/lazygit/releases
     # Not a *_version: the suffix of Debian's golang-1.27-go in trixie-backports, raised
     # when lazygit's go.mod outgrows it or backports moves on.
