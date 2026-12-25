@@ -34,8 +34,7 @@ revert, since the snapshot is of a stopped VM.
 
 Two snapshots: `fresh` is the OS install, and `base` is `fresh` plus `bootstrap.sh` and
 `base.yml`, for testing a later playbook without redoing those. Neither should hold a copy
-of the repo, so a stale one cannot run by mistake. (`fresh` predates that rule and still
-has one; the copy below deletes it.)
+of the repo, so a stale one cannot run by mistake.
 
 To test the playbooks, copy the working tree in, uncommitted changes included, and replace
 any copy already there rather than copying on top of it, which would keep files deleted
