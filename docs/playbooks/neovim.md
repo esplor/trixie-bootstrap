@@ -9,8 +9,12 @@ two minutes on a 2-core VM, then deletes the build tree from an `always` block s
 build cleans up too. Later runs compare `nvim --version` against `nvim_version` and skip
 the whole block, so upgrading means bumping that variable.
 
-`become` is scoped to the apt task and `make install` only, leaving the clone and the build
-owned by the invoking user.
+`/usr/local/share/nvim/runtime` is removed between the build and `make install`, which only
+adds and overwrites. Files an earlier release shipped would otherwise stay, and
+`:checkhealth` reports them as "Found old files in $VIMRUNTIME".
+
+`become` is scoped to the apt task, that removal and `make install`, leaving the clone and
+the build owned by the invoking user.
 
 The build dependencies are exactly upstream's list for the tag (`BUILD.md`, Ubuntu/Debian):
 build-essential, cmake, curl, gettext, git, ninja-build. `nvim-build.sh` also installed

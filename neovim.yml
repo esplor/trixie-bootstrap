@@ -72,7 +72,7 @@
       failed_when: false
 
     - name: Build and install neovim {{ nvim_version }}
-      # become is scoped to the two tasks that need root, so the clone and the build
+      # become is scoped to the tasks that need root, so the clone and the build
       # tree stay owned by the invoking user.
       when: nvim_version | regex_replace('^v', '') not in (nvim_installed.stdout | default(''))
       block:
@@ -113,6 +113,13 @@
             cmd: make CMAKE_BUILD_TYPE=RelWithDebInfo
             chdir: "{{ nvim_build.path }}"
           changed_when: true
+
+        # make install never deletes, so files a release dropped would stay and be loaded.
+        - name: Remove the previous neovim runtime
+          become: true
+          ansible.builtin.file:
+            path: /usr/local/share/nvim/runtime
+            state: absent
 
         - name: Install neovim into /usr/local
           become: true
