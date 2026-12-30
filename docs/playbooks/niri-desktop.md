@@ -139,6 +139,39 @@ it is missing. That only happens on a run that builds niri or xwayland-satellite
 `rust_version` alone is a no-op, and the new toolchain arrives with the next build that
 needs it.
 
+## niri stays on 26.04 until GTK4 can take 26.12
+
+Upgrading is postponed, not rejected. **Revisit on 2027-01-29**, or earlier if either link
+below moves.
+
+niri 26.12 offers version 6 of `zwp_linux_dmabuf_v1`. trixie's GTK 4.18.6 binds whatever
+version it is offered, waits for a `main_device` event that version 6 dropped, and
+segfaults in `gtk_init`. That takes every GTK4 app with it, `xdg-desktop-portal-gnome`
+included, so screen sharing breaks and apps that wait for the portal open slowly.
+Reproduced with both versions running nested on an AMD Vega laptop: `gtk4-query-settings`
+and the portal run under 26.04 and crash under 26.12.
+
+- Debian: [#1144670](https://bugs.debian.org/1144670), open with a patch attached. Bump niri
+  once trixie's `libgtk-4-1` has the fix.
+- niri: [#4586](https://github.com/niri-wm/niri/issues/4586), closed. Upstream leaves it to
+  distros to patch niri.
+
+If Debian has not moved by then, the alternative is to patch Smithay, the library niri takes
+its Wayland protocols from, to offer version 5 as 26.04 does. In
+`src/wayland/dmabuf/mod.rs`, at the revision niri's `Cargo.lock` pins:
+
+```diff
+-let version = if default_feedback.is_some() { 6 } else { 3 };
++let version = if default_feedback.is_some() { 5 } else { 3 };
+```
+
+Built against that copy through cargo's `--config patch...` flags, 26.12 ran both programs
+again, nested. A full login session and screen sharing are untested.
+
+Either way, the bump also has to install three new files: `resources/rs.bxt.niri.desktop`,
+`resources/niri.png` and `resources/niri.svg`. The apt build dependencies are unchanged, and
+the minimum Rust version is now 1.88, below `rust_version`.
+
 ## Ansible module traps, all of them found by running it
 
 - **`get_url` and `tempfile` do not compose.** `get_url` defaults to `force: false` and

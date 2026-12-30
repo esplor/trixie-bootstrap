@@ -20,6 +20,7 @@
     # The apt module needs python3-apt, which is built for the system interpreter.
     # Pin it here so the module finds the bindings instead of respawning out of .venv.
     ansible_python_interpreter: /usr/bin/python3
+    # Held back: 26.12 crashes trixie's GTK4 apps. See docs/playbooks/niri-desktop.md.
     niri_version: v26.04                # https://github.com/YaLTeR/niri/releases
     xwayland_satellite_version: v0.8.3  # https://github.com/Supreeeme/xwayland-satellite/releases
     noctalia_version: v5.8.0            # https://github.com/noctalia-dev/noctalia/releases
