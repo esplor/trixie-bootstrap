@@ -13,7 +13,7 @@
   connection: local
   vars:
     ansible_python_interpreter: /usr/bin/python3
-    solidcraft_version: v0.72.1  # https://github.com/tangency-labs/solidcraft/releases
+    solidcraft_version: v0.78.0  # https://github.com/tangency-labs/solidcraft/releases
     # true: the SolidCraft .deb, solidcraft and solidcraft-cli in /usr/bin, and
     # OrcaSlicer. false: only solidcraft-cli, from the CLI tarball, in /usr/local/bin.
     # Each mode removes the other's SolidCraft install, so there is never a second
